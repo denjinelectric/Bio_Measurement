@@ -25,6 +25,8 @@ pub struct ChannelPlotOptions<'a> {
     pub label: &'a str,
     pub subtitle: Option<String>,
     pub color: Color32,
+    pub stroke_width: f32,
+    pub show_guides: bool,
     pub show_time_axis: bool,
     pub time_label_mode: TimeLabelMode,
     pub playhead_frac: Option<f32>,
@@ -107,7 +109,9 @@ pub fn draw_eeg_channel(
         } else {
             colors.guide_normal
         };
-        draw_dashed_hline(&painter, plot.left(), plot.right(), py, guide_col);
+        if opts.show_guides {
+            draw_dashed_hline(&painter, plot.left(), plot.right(), py, guide_col);
+        }
 
         if label_indices.contains(&i) {
             painter.line_segment(
@@ -172,7 +176,7 @@ pub fn draw_eeg_channel(
                 pos2(plot.left() + fx * plot.width(), plot.bottom() - fy * plot.height())
             })
             .collect();
-        wave_painter.add(Shape::line(pts, Stroke::new(1.5_f32, opts.color)));
+        wave_painter.add(Shape::line(pts, Stroke::new(opts.stroke_width.clamp(0.8, 4.0), opts.color)));
     }
 
     // Optional vertical playhead line (replay mode)
@@ -206,6 +210,8 @@ pub fn draw_scope_canvas(
     rect: Rect,
     capture: Option<&ScopeCaptureResult>,
     auto_zoom: bool,
+    stroke_width: f32,
+    show_guides: bool,
     colors: &UiColors,
 ) {
     let painter = ui.painter_at(rect);
@@ -268,7 +274,9 @@ pub fn draw_scope_canvas(
         } else {
             colors.guide_normal
         };
-        draw_dashed_hline(&painter, plot.left(), plot.right(), py, guide);
+        if show_guides {
+            draw_dashed_hline(&painter, plot.left(), plot.right(), py, guide);
+        }
         painter.line_segment(
             [pos2(plot.left() - 6.0, py), pos2(plot.left() - 2.0, py)],
             Stroke::new(1.0_f32, colors.text_secondary.linear_multiply(0.6)),
@@ -315,7 +323,7 @@ pub fn draw_scope_canvas(
                 pos2(plot.left() + fx * plot.width(), plot.bottom() - fy * plot.height())
             })
             .collect();
-        wave_painter.add(Shape::line(pts, Stroke::new(1.5_f32, trace_col)));
+        wave_painter.add(Shape::line(pts, Stroke::new(stroke_width.clamp(0.8, 4.0), trace_col)));
     }
 }
 
@@ -326,6 +334,8 @@ pub struct FftStripOptions<'a> {
     pub y_max: f64,
     pub show_ch1: bool,
     pub show_ch2: bool,
+    pub stroke_width: f32,
+    pub show_guides: bool,
 }
 
 /// Optional borderless 0–60 Hz FFT spectrum strip (toggled via `詳細DSP ▾`).
@@ -336,6 +346,8 @@ pub fn draw_fft_strip(ui: &mut Ui, rect: Rect, opts: FftStripOptions<'_>, colors
         y_max,
         show_ch1,
         show_ch2,
+        stroke_width,
+        show_guides,
     } = opts;
     let painter = ui.painter_at(rect);
     let pad_l = 58.0;
@@ -398,7 +410,9 @@ pub fn draw_fft_strip(ui: &mut Ui, rect: Rect, opts: FftStripOptions<'_>, colors
     for i in 0..=2 {
         let frac = i as f32 / 2.0;
         let py = plot.bottom() - frac * plot.height();
-        draw_dashed_hline(&painter, plot.left(), plot.right(), py, colors.guide_normal);
+        if show_guides {
+            draw_dashed_hline(&painter, plot.left(), plot.right(), py, colors.guide_normal);
+        }
         painter.text(
             pos2(plot.left() - 10.0, py),
             Align2::RIGHT_CENTER,
@@ -431,7 +445,7 @@ pub fn draw_fft_strip(ui: &mut Ui, rect: Rect, opts: FftStripOptions<'_>, colors
             })
             .collect();
         if pts.len() > 1 {
-            painter.add(Shape::line(pts, Stroke::new(1.4_f32, col)));
+            painter.add(Shape::line(pts, Stroke::new(stroke_width.clamp(0.8, 4.0), col)));
         }
     };
 

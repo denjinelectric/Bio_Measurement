@@ -41,6 +41,33 @@ pub struct UiColors {
 }
 
 impl UiColors {
+    pub fn from_settings(
+        theme: Theme,
+        accent_rgb: (u8, u8, u8),
+        custom_ch2: Option<[u8; 3]>,
+        guide_scale: f32,
+    ) -> Self {
+        let mut c = Self::from_theme_with_accent(theme, accent_rgb);
+        if let Some([r, g, b]) = custom_ch2 {
+            c.ch2 = Color32::from_rgb(r, g, b);
+        }
+        let scale = guide_scale.clamp(0.3, 2.5);
+        let scale_color = |base: Color32, target: Color32| -> Color32 {
+            let ch = |a: u8, b: u8| -> u8 {
+                let v = a as f32 + (b as f32 - a as f32) * scale;
+                v.round().clamp(0.0, 255.0) as u8
+            };
+            Color32::from_rgb(
+                ch(base.r(), target.r()),
+                ch(base.g(), target.g()),
+                ch(base.b(), target.b()),
+            )
+        };
+        c.guide_normal = scale_color(c.l0, c.guide_normal);
+        c.guide_zero = scale_color(c.l0, c.guide_zero);
+        c
+    }
+
     pub fn from_theme_with_accent(theme: Theme, accent_rgb: (u8, u8, u8)) -> Self {
         let mut c = Self::from_theme(theme);
         let (ch1, ch2) = derive_accent_traces(theme, [accent_rgb.0, accent_rgb.1, accent_rgb.2]);

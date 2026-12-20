@@ -14,7 +14,8 @@ use cat_ears_core::{
 use egui::{vec2, CursorIcon, Pos2, Rect, ResizeDirection, Sense, ViewportCommand};
 
 use crate::camera::CameraManager;
-use crate::panels::{flash_modal, header, live_bar, live_side, replay_view};
+use crate::panels::{camera_zoom_modal, flash_modal, header, live_bar, live_side, replay_view, settings_view};
+use crate::settings::AppSettings;
 use crate::theme::{apply_visuals, install_windows_fonts, win11, UiColors};
 use crate::video_player::ReplayVideoPlayer;
 use crate::waveform::{
@@ -24,6 +25,13 @@ use crate::waveform::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MainTab {
+    Live,
+    Replay,
+    Settings,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CameraZoomSource {
     Live,
     Replay,
 }
@@ -48,6 +56,7 @@ pub struct CatEarsApp {
     pub main_tab: MainTab,
     pub live_side_tab: LiveSideTab,
     pub theme: Theme,
+    pub settings: AppSettings,
     pub applied_theme: Option<Theme>,
     pub applied_accent: Option<(u8, u8, u8)>,
 
@@ -68,8 +77,7 @@ pub struct CatEarsApp {
 
     // Camera
     pub camera: CameraManager,
-    pub cam_fps: f32,
-    pub cam_bitrate_kbps: u32,
+    pub camera_zoom: Option<CameraZoomSource>,
     pub cam_video_enabled: bool,
     pub cam_overlay_enabled: bool,
     video_rec_start_elapsed_s: f64,
@@ -121,9 +129,19 @@ pub struct CatEarsApp {
 impl CatEarsApp {
     pub fn new(cc: &eframe::CreationContext<'_>, start_demo: bool) -> Self {
         install_windows_fonts(&cc.egui_ctx);
-        let theme = Theme::Dark;
+        let settings = AppSettings::load();
+        let theme = settings.theme;
         let win_accent_rgb = win11::read_system_accent_color().unwrap_or((0xFF, 0x6B, 0x00));
-        apply_visuals(&cc.egui_ctx, theme, win_accent_rgb);
+        let eff_accent = if settings.use_system_accent {
+            win_accent_rgb
+        } else {
+            (
+                settings.custom_accent_rgb[0],
+                settings.custom_accent_rgb[1],
+                settings.custom_accent_rgb[2],
+            )
+        };
+        apply_visuals(&cc.egui_ctx, theme, eff_accent);
 
         let rec_dir = detect_recordings_dir();
         let backend = BackendController::new(rec_dir);
@@ -165,10 +183,11 @@ impl CatEarsApp {
             main_tab: MainTab::Live,
             live_side_tab: LiveSideTab::Record,
             theme,
+            settings,
             applied_theme: Some(theme),
-            applied_accent: Some(win_accent_rgb),
+            applied_accent: Some(eff_accent),
             view: ViewConfig {
-                accent_rgb: Some([win_accent_rgb.0, win_accent_rgb.1, win_accent_rgb.2]),
+                accent_rgb: Some([eff_accent.0, eff_accent.1, eff_accent.2]),
                 ..ViewConfig::default()
             },
             live_dsp: DspConfig::default(),
@@ -181,8 +200,7 @@ impl CatEarsApp {
             reconnect_rx: None,
             memo_input: String::new(),
             camera: CameraManager::new(),
-            cam_fps: 0.0,
-            cam_bitrate_kbps: 500,
+            camera_zoom: None,
             cam_video_enabled: true,
             cam_overlay_enabled: true,
             video_rec_start_elapsed_s: 0.0,
@@ -226,6 +244,48 @@ impl CatEarsApp {
 
     pub fn set_toast(&mut self, msg: impl Into<String>) {
         self.toast = Some((msg.into(), Instant::now()));
+    }
+
+    pub fn effective_accent_rgb(&self) -> (u8, u8, u8) {
+        if self.settings.use_system_accent {
+            self.win_accent_rgb
+        } else {
+            (
+                self.settings.custom_accent_rgb[0],
+                self.settings.custom_accent_rgb[1],
+                self.settings.custom_accent_rgb[2],
+            )
+        }
+    }
+
+    pub fn save_settings(&self) {
+        self.settings.save();
+    }
+
+    pub fn reset_recordings_dir_to_default(&mut self) {
+        if self.backend.recorder.status().active {
+            self.set_toast("記録中はデータフォルダを変更できません");
+            return;
+        }
+        let dir = default_recordings_dir_for_exe();
+        let _ = std::fs::create_dir_all(&dir);
+        match self.backend.recorder.set_output_dir(&dir) {
+            Ok(_) => {
+                if let Some(cfg_path) = settings_file_path() {
+                    let _ = std::fs::remove_file(cfg_path);
+                }
+                self.sessions.clear();
+                self.selected_session.clear();
+                self.selected_event_idx = None;
+                self.selected_frame_idx = None;
+                self.replay_snap_texture = None;
+                self.replay_snap_path = None;
+                self.replay_video.close();
+                self.refresh_sessions();
+                self.set_toast(format!("保存先を既定へ戻しました: {}", dir.display()));
+            }
+            Err(e) => self.set_toast(format!("フォルダ変更エラー: {e}")),
+        }
     }
 
     pub fn file_dialog(&self) -> rfd::FileDialog {
@@ -331,19 +391,16 @@ impl CatEarsApp {
         } else {
             match self.backend.start_recording() {
                 Ok(st) => {
-                    self.camera.reset_snap_timer();
                     if self.camera.is_running() && self.cam_video_enabled {
                         if let Some(dir) = st.session_dir.as_ref() {
                             self.video_rec_start_elapsed_s = st.elapsed_s;
                             self.camera.start_video_recording(
                                 dir.join("camera.mp4"),
-                                self.cam_bitrate_kbps,
+                                self.settings.cam_bitrate_kbps,
+                                self.settings.cam_video_fps,
                                 self.cam_overlay_enabled,
                             );
                         }
-                    }
-                    if self.camera.is_running() && self.cam_fps > 0.0 {
-                        self.take_camera_snapshot("START");
                     }
                     self.set_toast(format!(
                         "記録開始: {}",
@@ -398,7 +455,8 @@ impl CatEarsApp {
                         self.video_rec_start_elapsed_s = rec.elapsed_s;
                         self.camera.start_video_recording(
                             dir.join("camera.mp4"),
-                            self.cam_bitrate_kbps,
+                            self.settings.cam_bitrate_kbps,
+                            self.settings.cam_video_fps,
                             self.cam_overlay_enabled,
                         );
                     }
@@ -807,11 +865,6 @@ impl CatEarsApp {
             self.sessions_rx = None;
         }
 
-        // Periodic camera snapshot while recording
-        if self.backend.recorder.status().active && self.camera.should_take_periodic_snap(self.cam_fps) {
-            self.take_camera_snapshot("");
-        }
-
         // High-speed scope capture completion
         if let Some(rx) = &self.scope_rx {
             if let Ok(res) = rx.try_recv() {
@@ -918,6 +971,12 @@ impl CatEarsApp {
     }
 
     fn handle_shortcuts(&mut self, ctx: &egui::Context) {
+        if self.camera_zoom.is_some() {
+            if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+                self.camera_zoom = None;
+            }
+            return;
+        }
         if ctx.wants_keyboard_input() || self.flash_modal_open {
             return;
         }
@@ -933,6 +992,7 @@ impl CatEarsApp {
             match self.main_tab {
                 MainTab::Live => self.toggle_live_pause(),
                 MainTab::Replay => self.backend.replay.toggle_play(),
+                MainTab::Settings => {}
             }
         }
         if self.main_tab == MainTab::Replay {
@@ -985,18 +1045,25 @@ impl CatEarsApp {
 
 impl eframe::App for CatEarsApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if self.applied_theme != Some(self.theme) || self.applied_accent != Some(self.win_accent_rgb) {
-            apply_visuals(ctx, self.theme, self.win_accent_rgb);
+        let eff_accent = self.effective_accent_rgb();
+        let eff_accent_changed = self.applied_accent != Some(eff_accent);
+        if self.applied_theme != Some(self.theme) || eff_accent_changed {
+            apply_visuals(ctx, self.theme, eff_accent);
             self.applied_theme = Some(self.theme);
-            self.applied_accent = Some(self.win_accent_rgb);
+            self.applied_accent = Some(eff_accent);
         }
         self.view.theme = self.theme;
-        self.view.accent_rgb = Some([
-            self.win_accent_rgb.0,
-            self.win_accent_rgb.1,
-            self.win_accent_rgb.2,
-        ]);
-        let colors = UiColors::from_theme_with_accent(self.theme, self.win_accent_rgb);
+        self.view.accent_rgb = Some([eff_accent.0, eff_accent.1, eff_accent.2]);
+        let custom_ch2 = self
+            .settings
+            .use_custom_ch2
+            .then_some(self.settings.custom_ch2_rgb);
+        let colors = UiColors::from_settings(
+            self.theme,
+            eff_accent,
+            custom_ch2,
+            self.settings.guide_opacity_scale,
+        );
 
         self.poll_background_tasks(ctx);
         self.handle_shortcuts(ctx);
@@ -1029,7 +1096,15 @@ impl eframe::App for CatEarsApp {
 
                         if self.live_side_tab == LiveSideTab::Scope {
                             let cap = self.backend.engine.last_capture();
-                            draw_scope_canvas(ui, wave_area, cap.as_ref(), self.scope_auto_zoom, &colors);
+                            draw_scope_canvas(
+                                ui,
+                                wave_area,
+                                cap.as_ref(),
+                                self.scope_auto_zoom,
+                                self.settings.wave_stroke_width,
+                                self.settings.show_voltage_guides,
+                                &colors,
+                            );
                         } else {
                             let frame = self.backend.engine.live_render_frame(&self.view);
                             let fft_h = if self.show_fft_strip { 128.0 } else { 0.0 };
@@ -1056,6 +1131,8 @@ impl eframe::App for CatEarsApp {
                                             label: "CH1",
                                             subtitle: Some(sub),
                                             color: colors.ch1,
+                                            stroke_width: self.settings.wave_stroke_width,
+                                            show_guides: self.settings.show_voltage_guides,
                                             show_time_axis: false,
                                             time_label_mode: TimeLabelMode::RelativeSeconds,
                                             playhead_frac: None,
@@ -1074,6 +1151,8 @@ impl eframe::App for CatEarsApp {
                                             label: "CH2",
                                             subtitle: Some(sub),
                                             color: colors.ch2,
+                                            stroke_width: self.settings.wave_stroke_width,
+                                            show_guides: self.settings.show_voltage_guides,
                                             show_time_axis: true,
                                             time_label_mode: TimeLabelMode::RelativeSeconds,
                                             playhead_frac: None,
@@ -1093,6 +1172,8 @@ impl eframe::App for CatEarsApp {
                                         label: if is_ch1 { "CH1" } else { "CH2" },
                                         subtitle: Some(sub),
                                         color: if is_ch1 { colors.ch1 } else { colors.ch2 },
+                                        stroke_width: self.settings.wave_stroke_width,
+                                        show_guides: self.settings.show_voltage_guides,
                                         show_time_axis: true,
                                         time_label_mode: TimeLabelMode::RelativeSeconds,
                                         playhead_frac: None,
@@ -1116,6 +1197,8 @@ impl eframe::App for CatEarsApp {
                                         y_max: frame.fft_y_max,
                                         show_ch1: self.view.ch_view.show_ch1(),
                                         show_ch2: self.view.ch_view.show_ch2(),
+                                        stroke_width: self.settings.fft_stroke_width,
+                                        show_guides: self.settings.show_voltage_guides,
                                     },
                                     &colors,
                                 );
@@ -1129,12 +1212,16 @@ impl eframe::App for CatEarsApp {
             MainTab::Replay => {
                 replay_view::draw_replay_view(self, ctx, &colors);
             }
+            MainTab::Settings => {
+                settings_view::draw_settings_view(self, ctx, &colors);
+            }
         }
 
         flash_modal::draw_flash_modal(self, ctx, &colors);
+        camera_zoom_modal::draw_camera_zoom_modal(self, ctx, &colors);
         self.handle_borderless_resize(ctx);
 
-        // Windows 11 focus-aware system accent border & rounded window edge
+        // Windows 11 focus-aware accent border & rounded window edge
         let focused = ctx.input(|i| i.viewport().focused).unwrap_or(true);
         let maximized = ctx.input(|i| i.viewport().maximized).unwrap_or(false);
         let focus_changed = self.win_last_focused != Some(focused);
@@ -1148,15 +1235,16 @@ impl eframe::App for CatEarsApp {
                 }
             }
         }
-        if focus_changed || accent_changed {
+        let eff_border_accent = self.effective_accent_rgb();
+        if focus_changed || accent_changed || eff_accent_changed {
             self.win_last_focused = Some(focused);
             if let Some(hwnd) = self.win_hwnd {
-                win11::apply_border_color(hwnd, focused.then_some(self.win_accent_rgb));
+                win11::apply_border_color(hwnd, focused.then_some(eff_border_accent));
             }
         }
         if !maximized {
             let border_col = if focused {
-                let (r, g, b) = self.win_accent_rgb;
+                let (r, g, b) = eff_border_accent;
                 egui::Color32::from_rgb(r, g, b)
             } else if colors.is_dark {
                 egui::Color32::from_rgb(44, 44, 52)

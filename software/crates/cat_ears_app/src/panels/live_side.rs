@@ -6,12 +6,14 @@ use cat_ears_core::{
 };
 use egui::{vec2, Align, CornerRadius, Layout, RichText, Sense, TextEdit};
 
-use crate::app::{CatEarsApp, LiveSideTab};
+use crate::app::{CameraZoomSource, CatEarsApp, LiveSideTab};
+use crate::settings::{VIDEO_BITRATE_OPTIONS, VIDEO_FPS_OPTIONS};
 use crate::theme::UiColors;
 use crate::waveform::format_timer_hms;
 use crate::widgets::{
     borderless_dropdown, circle_action_button, help_tip, primary_button, section_heading,
-    segmented_control, surface_button, tab_button, toggle_pair, toggle_switch, Icon,
+    segmented_control, surface_button, surface_button_enabled, tab_button, toggle_pair,
+    toggle_switch, Icon,
 };
 
 pub fn draw_live_side(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiColors) {
@@ -506,10 +508,18 @@ fn draw_camera_tab(
     ui: &mut egui::Ui,
     colors: &UiColors,
 ) {
-    // 16:9 preview box
+    // 16:9 preview box (click to zoom modal)
     let prev_w = ui.available_width();
     let prev_h = (prev_w * 9.0 / 16.0).round();
-    let (prev_rect, _) = ui.allocate_exact_size(vec2(prev_w, prev_h), Sense::hover());
+    let is_running = app.camera.is_running();
+    let (prev_rect, prev_resp) = ui.allocate_exact_size(
+        vec2(prev_w, prev_h),
+        if is_running {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
     ui.painter()
         .rect_filled(prev_rect, CornerRadius::same(8), colors.l0);
 
@@ -527,7 +537,7 @@ fn draw_camera_tab(
         ui.painter().text(
             prev_rect.center(),
             egui::Align2::CENTER_CENTER,
-            if app.camera.is_running() {
+            if is_running {
                 "映像待機中..."
             } else {
                 "カメラ停止中"
@@ -535,6 +545,14 @@ fn draw_camera_tab(
             egui::FontId::proportional(12.0),
             colors.text_secondary,
         );
+    }
+    if is_running {
+        let prev_resp = prev_resp
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .on_hover_text("クリックで拡大表示");
+        if prev_resp.clicked() {
+            app.camera_zoom = Some(CameraZoomSource::Live);
+        }
     }
 
     if app.camera.is_running() {
@@ -646,7 +664,7 @@ fn draw_camera_tab(
 
     ui.add_space(8.0);
 
-    // 2-col labeled row: snapshot interval | video bitrate
+    // 2-col labeled row: video recording FPS | video bitrate
     let half_w = (ui.available_width() - 8.0) * 0.5;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
@@ -655,10 +673,10 @@ fn draw_camera_tab(
             Layout::left_to_right(Align::Center),
             |ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
-                ui.label(RichText::new("静止画間隔").size(10.5).color(colors.text_secondary));
+                ui.label(RichText::new("動画FPS").size(10.5).color(colors.text_secondary));
                 help_tip(
                     ui,
-                    "記録中に自動で撮る静止画(JPEG)の周期です（動画のFPSではありません）。\n・手動+マーカー: マーカー送信や手動撮影時のみ\n・0.2〜2 fps: 一定間隔で自動連写（タイムラプス向け）",
+                    "「動画逐次録画」で保存される camera.mp4 の記録フレームレートです。\n高いほど滑らかになりますがファイル容量と負荷が増えます（次回録画開始時から反映）。",
                     colors,
                 );
             },
@@ -678,48 +696,46 @@ fn draw_camera_tab(
         );
     });
     ui.add_space(3.0);
+    let mut settings_changed = false;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
-        let fps_lbl = match app.cam_fps {
-            x if x <= 0.0 => "手動+マーカー",
-            x if (x - 0.2).abs() < 0.05 => "0.2 fps",
-            x if (x - 0.5).abs() < 0.05 => "0.5 fps",
-            x if (x - 1.0).abs() < 0.05 => "1 fps",
-            _ => "2 fps",
-        };
-        borderless_dropdown(ui, "cam_fps_sel", fps_lbl, half_w, 30.0, colors, |ui| {
-            for (v, lbl) in [
-                (0.0_f32, "手動+マーカー"),
-                (0.2, "0.2 fps (5s)"),
-                (0.5, "0.5 fps (2s)"),
-                (1.0, "1 fps (1s)"),
-                (2.0, "2 fps (0.5s)"),
-            ] {
+        let fps_lbl = format!("{} fps", app.settings.cam_video_fps);
+        borderless_dropdown(ui, "cam_fps_sel", &fps_lbl, half_w, 30.0, colors, |ui| {
+            for &fps in &VIDEO_FPS_OPTIONS {
                 if ui
-                    .selectable_label((app.cam_fps - v).abs() < 0.01, lbl)
+                    .selectable_label(app.settings.cam_video_fps == fps, format!("{fps} fps"))
                     .clicked()
                 {
-                    app.cam_fps = v;
-                    app.camera.reset_snap_timer();
+                    app.settings.cam_video_fps = fps;
+                    settings_changed = true;
                 }
             }
         });
-        let bps_lbl = match app.cam_bitrate_kbps {
-            250 => "250 kbps",
-            1000 => "1 Mbps",
-            _ => "500 kbps",
+        let bps_lbl = if app.settings.cam_bitrate_kbps >= 1000 {
+            format!("{} Mbps", app.settings.cam_bitrate_kbps / 1000)
+        } else {
+            format!("{} kbps", app.settings.cam_bitrate_kbps)
         };
-        borderless_dropdown(ui, "cam_bps_sel", bps_lbl, half_w, 30.0, colors, |ui| {
-            for (kbps, lbl) in [(250, "250 kbps"), (500, "500 kbps"), (1000, "1 Mbps")] {
+        borderless_dropdown(ui, "cam_bps_sel", &bps_lbl, half_w, 30.0, colors, |ui| {
+            for &kbps in &VIDEO_BITRATE_OPTIONS {
+                let lbl = if kbps >= 1000 {
+                    format!("{} Mbps", kbps / 1000)
+                } else {
+                    format!("{kbps} kbps")
+                };
                 if ui
-                    .selectable_label(app.cam_bitrate_kbps == kbps, lbl)
+                    .selectable_label(app.settings.cam_bitrate_kbps == kbps, lbl)
                     .clicked()
                 {
-                    app.cam_bitrate_kbps = kbps;
+                    app.settings.cam_bitrate_kbps = kbps;
+                    settings_changed = true;
                 }
             }
         });
     });
+    if settings_changed {
+        app.save_settings();
+    }
 
     ui.add_space(10.0);
     ui.horizontal(|ui| {
@@ -754,23 +770,35 @@ fn draw_camera_tab(
     }
 
     ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
-        let can_snap = app.camera.is_running() && app.backend.recorder.status().active;
-        let resp = ui
-            .add_enabled_ui(can_snap, |ui| {
-                surface_button(
-                    ui,
-                    "今すぐ1枚撮影",
-                    Some(Icon::Camera),
-                    false,
-                    Some(ui.available_width()),
-                    34.0,
-                    colors,
-                )
-            })
-            .inner
-            .on_hover_text("記録中の現在のカメラ映像を、経過時刻付き静止画(JPEG)として frames/ に保存します")
-            .on_disabled_hover_text("カメラを開始し、「記録」タブで記録を開始しているときだけ撮影できます");
-        if resp.clicked() {
+        let cam_on = app.camera.is_running();
+        let rec_on = app.backend.recorder.status().active;
+        let can_snap = cam_on && rec_on;
+        let tip = match (cam_on, rec_on) {
+            (true, true) => {
+                "記録中の現在のカメラ映像を、経過時刻付き静止画(JPEG)として frames/ に保存します"
+            }
+            (true, false) => {
+                "今すぐ撮影を使う条件:\n・「記録」タブでセッション記録を開始してください\n（カメラは稼働中です）"
+            }
+            (false, true) => {
+                "今すぐ撮影を使う条件:\n・上のカメラボタンでカメラを開始してください\n（記録は稼働中です）"
+            }
+            (false, false) => {
+                "今すぐ撮影を使う条件（未達）:\n・上のカメラボタンでカメラを開始する\n・「記録」タブでセッション記録を開始する"
+            }
+        };
+        let resp = surface_button_enabled(
+            ui,
+            "今すぐ1枚撮影",
+            Some(Icon::Camera),
+            false,
+            can_snap,
+            Some(ui.available_width()),
+            34.0,
+            colors,
+        )
+        .on_hover_text(tip);
+        if can_snap && resp.clicked() {
             app.take_camera_snapshot("MANUAL");
         }
     });

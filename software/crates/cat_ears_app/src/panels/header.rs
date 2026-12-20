@@ -33,6 +33,9 @@ pub fn draw_header(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiColors)
                     app.main_tab = MainTab::Replay;
                     app.refresh_sessions_if_empty();
                 }
+                if tab_button(ui, "設定", app.main_tab == MainTab::Settings, colors).clicked() {
+                    app.main_tab = MainTab::Settings;
+                }
 
                 // Right-aligned utilities & window caption buttons
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -74,6 +77,8 @@ pub fn draw_header(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiColors)
                             Theme::Dark => Theme::Light,
                             Theme::Light => Theme::Dark,
                         };
+                        app.settings.theme = app.theme;
+                        app.save_settings();
                         app.set_toast(if app.theme == Theme::Dark {
                             "テーマ: ダーク (夜間用)"
                         } else {

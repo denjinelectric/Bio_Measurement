@@ -249,6 +249,21 @@ pub fn surface_button(
     height: f32,
     colors: &UiColors,
 ) -> Response {
+    surface_button_enabled(ui, label, icon, active, true, width, height, colors)
+}
+
+/// Borderless L2 surface button with explicit enabled state so disabled buttons still show hover tooltips.
+#[allow(clippy::too_many_arguments)]
+pub fn surface_button_enabled(
+    ui: &mut Ui,
+    label: &str,
+    icon: Option<Icon>,
+    active: bool,
+    enabled: bool,
+    width: Option<f32>,
+    height: f32,
+    colors: &UiColors,
+) -> Response {
     let font = FontId::proportional(12.5);
     let text_w = if label.is_empty() {
         0.0
@@ -265,17 +280,24 @@ pub fn surface_button(
         0.0
     };
     let calc_w = width.unwrap_or(text_w + icon_w + gap + 22.0);
-    let (rect, resp) = ui.allocate_exact_size(vec2(calc_w, height), Sense::click());
-    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    let sense = if enabled { Sense::click() } else { Sense::hover() };
+    let (rect, resp) = ui.allocate_exact_size(vec2(calc_w, height), sense);
+    let resp = resp.on_hover_cursor(if enabled {
+        egui::CursorIcon::PointingHand
+    } else {
+        egui::CursorIcon::NotAllowed
+    });
 
-    let bg = if resp.is_pointer_button_down_on() || resp.hovered() {
+    let bg = if enabled && (resp.is_pointer_button_down_on() || resp.hovered()) {
         colors.l3
     } else {
         colors.l2
     };
     ui.painter().rect_filled(rect, CornerRadius::same(7), bg);
 
-    let fg = if active {
+    let fg = if !enabled {
+        colors.text_secondary.linear_multiply(0.55)
+    } else if active {
         colors.primary
     } else {
         colors.text_primary

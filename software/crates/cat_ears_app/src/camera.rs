@@ -40,6 +40,7 @@ enum CamCmd {
     StartVideo {
         path: PathBuf,
         bitrate_kbps: u32,
+        fps: u32,
         burn_overlay: bool,
     },
     StopVideo {
@@ -68,7 +69,6 @@ pub struct CameraManager {
     worker: Option<JoinHandle<()>>,
     last_uploaded_seq: u64,
     texture: Option<egui::TextureHandle>,
-    last_snap_at: Option<Instant>,
     video_recording: bool,
 }
 
@@ -101,7 +101,6 @@ impl CameraManager {
             worker,
             last_uploaded_seq: 0,
             texture: None,
-            last_snap_at: None,
             video_recording: false,
         }
     }
@@ -125,12 +124,10 @@ impl CameraManager {
                 CamEvent::Started(label) => {
                     self.running = true;
                     self.last_error = None;
-                    self.last_snap_at = None;
                     toast = Some(format!("カメラ開始: {label}"));
                 }
                 CamEvent::Stopped => {
                     self.running = false;
-                    self.last_snap_at = None;
                 }
                 CamEvent::Error(msg) => {
                     self.running = false;
@@ -164,28 +161,6 @@ impl CameraManager {
         self.last_error.clone()
     }
 
-    pub fn reset_snap_timer(&mut self) {
-        self.last_snap_at = None;
-    }
-
-    pub fn should_take_periodic_snap(&mut self, fps: f32) -> bool {
-        if !self.running || fps <= 0.0 {
-            return false;
-        }
-        let interval = Duration::from_secs_f32((1.0 / fps).max(0.25));
-        match self.last_snap_at {
-            None => {
-                self.last_snap_at = Some(Instant::now());
-                true
-            }
-            Some(last) if last.elapsed() >= interval => {
-                self.last_snap_at = Some(Instant::now());
-                true
-            }
-            _ => false,
-        }
-    }
-
     pub fn start(&mut self) -> Result<String, String> {
         let Some(dev) = self.devices.get(self.selected_idx).cloned() else {
             self.refresh_devices();
@@ -204,7 +179,6 @@ impl CameraManager {
     pub fn stop(&mut self) {
         self.running = false;
         self.video_recording = false;
-        self.last_snap_at = None;
         let _ = self.cmd_tx.send(CamCmd::Stop);
     }
 
@@ -212,7 +186,13 @@ impl CameraManager {
         self.video_recording
     }
 
-    pub fn start_video_recording(&mut self, path: PathBuf, bitrate_kbps: u32, burn_overlay: bool) {
+    pub fn start_video_recording(
+        &mut self,
+        path: PathBuf,
+        bitrate_kbps: u32,
+        fps: u32,
+        burn_overlay: bool,
+    ) {
         if !self.running {
             return;
         }
@@ -220,6 +200,7 @@ impl CameraManager {
         let _ = self.cmd_tx.send(CamCmd::StartVideo {
             path,
             bitrate_kbps,
+            fps: fps.clamp(1, 30),
             burn_overlay,
         });
     }
@@ -717,6 +698,7 @@ mod platform {
         height: u32,
         path: std::path::PathBuf,
         start_at: std::time::Instant,
+        frame_duration_100ns: i64,
         last_ts_100ns: i64,
         finalized: bool,
     }
@@ -727,6 +709,7 @@ mod platform {
             width: u32,
             height: u32,
             bitrate_kbps: u32,
+            fps: u32,
         ) -> Result<Self, String> {
             use windows::Win32::Media::MediaFoundation::{
                 MFCreateSinkWriterFromURL, MFVideoFormat_H264, MFVideoInterlace_Progressive,
@@ -751,8 +734,10 @@ mod platform {
             let writer = unsafe { MFCreateSinkWriterFromURL(&url, None, &attrs) }
                 .map_err(|e| format!("SinkWriter 作成エラー: {e}"))?;
 
+            let fps = fps.clamp(1, 30);
             let frame_size = ((w as u64) << 32) | (h as u64);
-            let frame_rate = (15u64 << 32) | 1u64;
+            let frame_rate = ((fps as u64) << 32) | 1u64;
+            let frame_duration_100ns = (10_000_000i64 / fps as i64).max(100_000);
             let par = (1u64 << 32) | 1u64;
 
             let out_mt = unsafe { MFCreateMediaType() }
@@ -804,6 +789,7 @@ mod platform {
                 height: h,
                 path: path.to_path_buf(),
                 start_at: std::time::Instant::now(),
+                frame_duration_100ns,
                 last_ts_100ns: -1,
                 finalized: false,
             })
@@ -872,7 +858,7 @@ mod platform {
                 (self.start_at.elapsed().as_nanos() / 100) as i64
             });
             let ts = if raw_ts <= self.last_ts_100ns {
-                self.last_ts_100ns + 666_667
+                self.last_ts_100ns + self.frame_duration_100ns
             } else {
                 raw_ts
             };
@@ -880,7 +866,7 @@ mod platform {
 
             unsafe { sample.SetSampleTime(ts) }
                 .map_err(|e| format!("タイムスタンプ設定エラー: {e}"))?;
-            unsafe { sample.SetSampleDuration(666_667) }
+            unsafe { sample.SetSampleDuration(self.frame_duration_100ns) }
                 .map_err(|e| format!("デュレーション設定エラー: {e}"))?;
             unsafe { self.writer.WriteSample(self.stream_idx, &sample) }
                 .map_err(|e| format!("動画書き込みエラー: {e}"))?;
@@ -940,6 +926,7 @@ mod platform {
             _width: u32,
             _height: u32,
             _bitrate_kbps: u32,
+            _fps: u32,
         ) -> Result<Self, String> {
             Err("動画録画は Windows のみ対応しています".to_string())
         }
@@ -969,8 +956,8 @@ fn camera_worker_loop(
     let mut mf_session: Option<platform::MfSession> = None;
     let mut mf_init_err: Option<String> = None;
     let mut active_cam: Option<platform::MfCamera> = None;
-    let mut pending_video: Option<(PathBuf, u32, bool)> = None;
-    let mut active_video: Option<(platform::MfVideoWriter, bool, Instant)> = None;
+    let mut pending_video: Option<(PathBuf, u32, u32, bool)> = None;
+    let mut active_video: Option<(platform::MfVideoWriter, bool, Instant, Duration)> = None;
     let mut seq = 0u64;
 
     loop {
@@ -1051,16 +1038,17 @@ fn camera_worker_loop(
                 CamCmd::StartVideo {
                     path,
                     bitrate_kbps,
+                    fps,
                     burn_overlay,
                 } => {
-                    if let Some((w, _, _)) = active_video.take() {
+                    if let Some((w, _, _, _)) = active_video.take() {
                         let _ = w.finalize();
                     }
-                    pending_video = Some((path, bitrate_kbps, burn_overlay));
+                    pending_video = Some((path, bitrate_kbps, fps.clamp(1, 30), burn_overlay));
                 }
                 CamCmd::StopVideo { reply } => {
                     pending_video = None;
-                    let res = if let Some((w, _, _)) = active_video.take() {
+                    let res = if let Some((w, _, _, _)) = active_video.take() {
                         w.finalize()
                     } else {
                         Ok(0)
@@ -1069,7 +1057,7 @@ fn camera_worker_loop(
                 }
                 CamCmd::Stop => {
                     pending_video = None;
-                    if let Some((w, _, _)) = active_video.take() {
+                    if let Some((w, _, _, _)) = active_video.take() {
                         let _ = w.finalize();
                     }
                     active_cam = None;
@@ -1077,7 +1065,7 @@ fn camera_worker_loop(
                 }
                 CamCmd::Shutdown => {
                     pending_video = None;
-                    if let Some((w, _, _)) = active_video.take() {
+                    if let Some((w, _, _, _)) = active_video.take() {
                         let _ = w.finalize();
                     }
                     active_cam = None;
@@ -1094,19 +1082,20 @@ fn camera_worker_loop(
             match cam.read_rgb_frame() {
                 Ok(Some((w, h, rgb))) => {
                     if active_video.is_none() {
-                        if let Some((path, bitrate_kbps, burn_overlay)) = pending_video.take() {
-                            match platform::MfVideoWriter::create(&path, w, h, bitrate_kbps) {
+                        if let Some((path, bitrate_kbps, fps, burn_overlay)) = pending_video.take() {
+                            match platform::MfVideoWriter::create(&path, w, h, bitrate_kbps, fps) {
                                 Ok(mut vw) => {
                                     let _ = vw.write_rgb_frame(w, h, &rgb, burn_overlay, Some(0));
-                                    active_video = Some((vw, burn_overlay, Instant::now()));
+                                    let interval = Duration::from_secs_f64(1.0 / fps as f64);
+                                    active_video = Some((vw, burn_overlay, Instant::now(), interval));
                                 }
                                 Err(e) => {
                                     let _ = event_tx.send(CamEvent::Error(e));
                                 }
                             }
                         }
-                    } else if let Some((vw, burn_overlay, last_write)) = active_video.as_mut() {
-                        if last_write.elapsed() >= Duration::from_millis(60) {
+                    } else if let Some((vw, burn_overlay, last_write, write_interval)) = active_video.as_mut() {
+                        if last_write.elapsed() >= *write_interval {
                             let _ = vw.write_rgb_frame(w, h, &rgb, *burn_overlay, None);
                             *last_write = Instant::now();
                         }
@@ -1123,7 +1112,7 @@ fn camera_worker_loop(
                 Ok(None) => {}
                 Err(e) => {
                     pending_video = None;
-                    if let Some((w, _, _)) = active_video.take() {
+                    if let Some((w, _, _, _)) = active_video.take() {
                         let _ = w.finalize();
                     }
                     active_cam = None;
@@ -1134,7 +1123,7 @@ fn camera_worker_loop(
         }
     }
 
-    if let Some((w, _, _)) = active_video.take() {
+    if let Some((w, _, _, _)) = active_video.take() {
         let _ = w.finalize();
     }
     drop(active_cam);
@@ -1144,7 +1133,7 @@ fn camera_worker_loop(
 #[cfg(all(test, windows))]
 pub(crate) fn encode_test_mp4(path: &std::path::Path, width: u32, height: u32) -> Result<u64, String> {
     let _session = platform::MfSession::init()?;
-    let mut writer = platform::MfVideoWriter::create(path, width, height, 800)?;
+    let mut writer = platform::MfVideoWriter::create(path, width, height, 800, 15)?;
     let mut rgb = vec![0u8; (width * height * 3) as usize];
     for i in 0..15i64 {
         let val = (i * 16) as u8;

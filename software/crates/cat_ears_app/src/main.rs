@@ -3,6 +3,7 @@
 mod app;
 mod camera;
 mod panels;
+mod settings;
 mod theme;
 mod video_player;
 mod waveform;

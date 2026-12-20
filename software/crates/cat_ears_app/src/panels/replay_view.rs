@@ -2,7 +2,7 @@
 
 use egui::{vec2, Align, CornerRadius, Layout, RichText, TextEdit};
 
-use crate::app::CatEarsApp;
+use crate::app::{CameraZoomSource, CatEarsApp};
 use crate::panels::live_bar::draw_detail_dsp_popover;
 use crate::theme::UiColors;
 use crate::waveform::{
@@ -102,7 +102,7 @@ pub fn draw_replay_view(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiCo
                 }
                 let prev_w = ui.available_width();
                 let prev_h = (prev_w * 9.0 / 16.0).round();
-                let (prev_r, _) = ui.allocate_exact_size(vec2(prev_w, prev_h), egui::Sense::hover());
+                let (prev_r, prev_resp) = ui.allocate_exact_size(vec2(prev_w, prev_h), egui::Sense::click());
                 ui.painter().rect_filled(prev_r, CornerRadius::same(8), colors.l0);
 
                 let tex_opt = if has_video {
@@ -149,6 +149,13 @@ pub fn draw_replay_view(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiCo
                     egui::FontId::monospace(9.5),
                     if has_video { colors.primary } else { colors.text_primary },
                 );
+
+                let prev_resp = prev_resp
+                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .on_hover_text("クリックで拡大表示");
+                if prev_resp.clicked() {
+                    app.camera_zoom = Some(CameraZoomSource::Replay);
+                }
 
                 ui.add_space(12.0);
             }
@@ -286,6 +293,8 @@ pub fn draw_replay_view(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiCo
                                 label: "CH1",
                                 subtitle: None,
                                 color: colors.ch1,
+                                stroke_width: app.settings.wave_stroke_width,
+                                show_guides: app.settings.show_voltage_guides,
                                 show_time_axis: false,
                                 time_label_mode: TimeLabelMode::AbsoluteHms,
                                 playhead_frac: Some(0.5),
@@ -303,6 +312,8 @@ pub fn draw_replay_view(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiCo
                                 label: "CH2",
                                 subtitle: None,
                                 color: colors.ch2,
+                                stroke_width: app.settings.wave_stroke_width,
+                                show_guides: app.settings.show_voltage_guides,
                                 show_time_axis: true,
                                 time_label_mode: TimeLabelMode::AbsoluteHms,
                                 playhead_frac: Some(0.5),
@@ -321,6 +332,8 @@ pub fn draw_replay_view(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiCo
                             label: if is_ch1 { "CH1" } else { "CH2" },
                             subtitle: None,
                             color: if is_ch1 { colors.ch1 } else { colors.ch2 },
+                            stroke_width: app.settings.wave_stroke_width,
+                            show_guides: app.settings.show_voltage_guides,
                             show_time_axis: true,
                             time_label_mode: TimeLabelMode::AbsoluteHms,
                             playhead_frac: Some(0.5),
@@ -344,6 +357,8 @@ pub fn draw_replay_view(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiCo
                             y_max: frame.fft_y_max,
                             show_ch1: app.view.ch_view.show_ch1(),
                             show_ch2: app.view.ch_view.show_ch2(),
+                            stroke_width: app.settings.fft_stroke_width,
+                            show_guides: app.settings.show_voltage_guides,
                         },
                         colors,
                     );
