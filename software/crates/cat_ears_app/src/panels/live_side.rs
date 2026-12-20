@@ -10,8 +10,8 @@ use crate::app::{CatEarsApp, LiveSideTab};
 use crate::theme::UiColors;
 use crate::waveform::format_timer_hms;
 use crate::widgets::{
-    borderless_dropdown, circle_action_button, primary_button, section_heading, segmented_control,
-    surface_button, tab_button, toggle_pair, toggle_switch, Icon,
+    borderless_dropdown, circle_action_button, help_tip, primary_button, section_heading,
+    segmented_control, surface_button, tab_button, toggle_pair, toggle_switch, Icon,
 };
 
 pub fn draw_live_side(app: &mut CatEarsApp, ctx: &egui::Context, colors: &UiColors) {
@@ -75,6 +75,11 @@ fn draw_record_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
                 .color(colors.text_secondary),
         )
         .on_hover_text(&cur_dir_full);
+        help_tip(
+            ui,
+            "録音ボタンでセッション記録を開始/停止します。\n記録中に下のマーカーやメモを送ると、リプレイ画面からその時刻へ一発ジャンプできます。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let clicked = ui
                 .add_enabled_ui(!is_rec, |ui| {
@@ -303,7 +308,13 @@ fn draw_hw_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
 
     ui.add_space(6.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(RichText::new("デモ信号").size(12.5).color(colors.text_primary));
+        help_tip(
+            ui,
+            "PCアプリ内部で疑似2ch脳波を生成します。\n実機を繋がずに波形・フィルタ・録画・リプレイを試せます。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let mut demo_on = st.mode == AcquisitionMode::Demo;
             if toggle_switch(ui, &mut demo_on, colors).changed() {
@@ -335,7 +346,13 @@ fn draw_hw_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
     ui.add_space(6.0);
 
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
         ui.label(RichText::new("復帰 500ms:").size(12.0).color(colors.text_secondary));
+        help_tip(
+            ui,
+            "波形が上下に張り付いた(SAT)とき、基板のフォトリレーを0.5秒開放してDCサーボを高速復帰させます。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if let Some(idx) = segmented_control(ui, &["両ch", "CH1", "CH2"], Some(0), colors) {
                 let cmd = match idx {
@@ -350,7 +367,13 @@ fn draw_hw_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
 
     ui.add_space(6.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
         ui.label(RichText::new("ホールド:").size(12.0).color(colors.text_secondary));
+        help_tip(
+            ui,
+            "CH1(D8)・CH2(D9)の復帰状態を手動で保持し続けます。\n電極の貼り直し中などに入力を抑えたいときに使います。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let (d8, d9) = toggle_pair(ui, "D8", st.hold_ch1, "D9", st.hold_ch2, colors);
             if d8 {
@@ -364,7 +387,13 @@ fn draw_hw_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
 
     ui.add_space(8.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(RichText::new("自動飽和復帰").size(12.5).color(colors.text_primary));
+        help_tip(
+            ui,
+            "飽和(SAT)が約1.5秒続いたときに、自動で500ms復帰を実行します。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let mut auto_on = st.auto_settle;
             if toggle_switch(ui, &mut auto_on, colors).changed() {
@@ -375,7 +404,13 @@ fn draw_hw_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
 
     ui.add_space(4.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(RichText::new("テスト正弦波").size(12.5).color(colors.text_primary));
+        help_tip(
+            ui,
+            "接続中のRP2350マイコン側で合成した正弦波(10/11/20Hz)を、実ADCの代わりにUSB送信します。\nUSB通信やPC側フィルタが正常か、アナログ回路側と切り分ける用途です。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let mut test_on = st.test_mode;
             if toggle_switch(ui, &mut test_on, colors).changed() {
@@ -387,7 +422,15 @@ fn draw_hw_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
     ui.add_space(18.0);
 
     // --- ADC・ボード (2x2 dropdown grid) ---
-    section_heading(ui, "ADC・ボード", colors);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        section_heading(ui, "ADC・ボード", colors);
+        help_tip(
+            ui,
+            "通常は 250 Hz / 2ch連続(Hann) のままで問題ありません。\n・OSR: バースト時の平均回数\n・2ch連続(Hann): Core1連続デシメーション(標準)\n・CH1/CH2 500k: 単ch高密度取得\n・LED: 基板LEDの点灯モード",
+            colors,
+        );
+    });
     ui.add_space(6.0);
     let cell_w = (ui.available_width() - 8.0) * 0.5;
 
@@ -537,7 +580,7 @@ fn draw_camera_tab(
                     {
                         app.camera.set_selected_idx(idx);
                         if app.camera.is_running() {
-                            let _ = app.camera.start();
+                            app.start_camera_synced();
                         }
                     }
                 }
@@ -555,25 +598,86 @@ fn draw_camera_tab(
             true,
             colors,
         )
-        .on_hover_text(if running { "カメラ停止" } else { "カメラ開始" })
+        .on_hover_text(if running {
+            "カメラを停止"
+        } else {
+            "カメラプレビューを開始\n（このボタンだけでは保存されません。「記録」タブで記録開始すると録画・撮影が連動します）"
+        })
         .clicked()
         {
             if running {
-                app.camera.stop();
-                app.set_toast("カメラを停止しました");
+                app.stop_camera_synced();
             } else {
-                match app.camera.start() {
-                    Ok(m) => app.set_toast(m),
-                    Err(e) => app.set_toast(e),
-                }
+                app.start_camera_synced();
             }
         }
     });
 
-    ui.add_space(6.0);
+    ui.add_space(4.0);
+    let rec_active = app.backend.recorder.status().active;
+    let cam_running = app.camera.is_running();
+    let cam_vid_rec = app.camera.is_video_recording();
+    let status_guide = if !cam_running {
+        "停止中 · カメラでプレビュー開始（保存は「記録」連動）"
+    } else if !rec_active {
+        "プレビュー中 · 「記録」タブで記録開始すると保存"
+    } else if cam_vid_rec {
+        "記録連動中 · camera.mp4 を録画中"
+    } else {
+        "記録連動中 · 静止画のみ保存"
+    };
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 5.0;
+        ui.label(
+            RichText::new(status_guide)
+                .size(10.5)
+                .color(if cam_vid_rec {
+                    colors.primary
+                } else {
+                    colors.text_secondary
+                }),
+        );
+        help_tip(
+            ui,
+            "カメラ開始ボタンはプレビューを表示するだけです。\n「記録」タブで記録を始めると、自動で動画録画や静止画保存が連動します（記録中にカメラを途中開始しても連動します）。",
+            colors,
+        );
+    });
 
-    // 2-col row: snapshot interval | quality/bitrate
+    ui.add_space(8.0);
+
+    // 2-col labeled row: snapshot interval | video bitrate
     let half_w = (ui.available_width() - 8.0) * 0.5;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        ui.allocate_ui_with_layout(
+            vec2(half_w, 16.0),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                ui.label(RichText::new("静止画間隔").size(10.5).color(colors.text_secondary));
+                help_tip(
+                    ui,
+                    "記録中に自動で撮る静止画(JPEG)の周期です（動画のFPSではありません）。\n・手動+マーカー: マーカー送信や手動撮影時のみ\n・0.2〜2 fps: 一定間隔で自動連写（タイムラプス向け）",
+                    colors,
+                );
+            },
+        );
+        ui.allocate_ui_with_layout(
+            vec2(half_w, 16.0),
+            Layout::left_to_right(Align::Center),
+            |ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                ui.label(RichText::new("動画画質").size(10.5).color(colors.text_secondary));
+                help_tip(
+                    ui,
+                    "「動画逐次録画」で保存される camera.mp4 のビットレートです。\n高いほど高画質ですがファイル容量が増えます。",
+                    colors,
+                );
+            },
+        );
+    });
+    ui.add_space(3.0);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         let fps_lbl = match app.cam_fps {
@@ -619,14 +723,26 @@ fn draw_camera_tab(
 
     ui.add_space(10.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(RichText::new("動画逐次録画").size(12.5).color(colors.text_primary));
+        help_tip(
+            ui,
+            "ONの状態でカメラ稼働中に「記録」タブで記録を開始すると、自動で camera.mp4 を録画します。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             toggle_switch(ui, &mut app.cam_video_enabled, colors);
         });
     });
     ui.add_space(4.0);
     ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(RichText::new("情報焼き込み").size(12.5).color(colors.text_primary));
+        help_tip(
+            ui,
+            "録画動画やスナップショットの左上に、経過時間・サンプル番号・マーカー名を焼き込みます。",
+            colors,
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             toggle_switch(ui, &mut app.cam_overlay_enabled, colors);
         });
@@ -651,7 +767,9 @@ fn draw_camera_tab(
                     colors,
                 )
             })
-            .inner;
+            .inner
+            .on_hover_text("記録中の現在のカメラ映像を、経過時刻付き静止画(JPEG)として frames/ に保存します")
+            .on_disabled_hover_text("カメラを開始し、「記録」タブで記録を開始しているときだけ撮影できます");
         if resp.clicked() {
             app.take_camera_snapshot("MANUAL");
         }
@@ -659,6 +777,17 @@ fn draw_camera_tab(
 }
 
 fn draw_scope_tab(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        section_heading(ui, "高速オシロ捕捉", colors);
+        help_tip(
+            ui,
+            "1ch 4096点を高速サンプリング(20〜500 kSPS)する簡易オシロです。\n電源リップルや高周波ノイズの回路確認に使います。",
+            colors,
+        );
+    });
+    ui.add_space(6.0);
+
     let ch_lbl = format!("対象: CH{}", app.scope_ch.as_u8());
     borderless_dropdown(ui, "scope_ch_sel", &ch_lbl, ui.available_width(), 32.0, colors, |ui| {
         for ch in [ChannelId::Ch1, ChannelId::Ch2] {

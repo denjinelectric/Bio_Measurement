@@ -6,7 +6,7 @@ use egui::{vec2, Align, Layout};
 use crate::app::CatEarsApp;
 use crate::theme::UiColors;
 use crate::widgets::{
-    borderless_dropdown, circle_action_button, surface_button, toggle_switch, Icon,
+    borderless_dropdown, circle_action_button, help_tip, surface_button, toggle_switch, Icon,
 };
 
 pub fn draw_live_bar(app: &mut CatEarsApp, ui: &mut egui::Ui, colors: &UiColors) {
@@ -180,7 +180,7 @@ pub fn draw_detail_dsp_popover(
         egui::AboveOrBelow::Above,
         egui::PopupCloseBehavior::CloseOnClickOutside,
         |ui| {
-            ui.set_min_width(236.0);
+            ui.set_min_width(256.0);
             ui.spacing_mut().item_spacing.y = 10.0;
             let cfg = if is_live {
                 &mut app.live_dsp
@@ -190,7 +190,13 @@ pub fn draw_detail_dsp_popover(
             let mut changed = false;
 
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 5.0;
                 ui.label(egui::RichText::new("ノッチ").size(12.0).color(colors.text_secondary));
+                help_tip(
+                    ui,
+                    "商用電源由来のハムノイズを除去します（東日本 50Hz / 西日本 60Hz）。",
+                    colors,
+                );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     for (nf, txt) in [
                         (NotchFreq::Off, "OFF"),
@@ -208,10 +214,16 @@ pub fn draw_detail_dsp_popover(
             });
 
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 5.0;
                 ui.label(
                     egui::RichText::new("2倍高調波 (100/120Hz)")
                         .size(12.0)
                         .color(colors.text_primary),
+                );
+                help_tip(
+                    ui,
+                    "電源ノイズの2倍周波数成分もあわせて除去します。",
+                    colors,
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if toggle_switch(ui, &mut cfg.use_harmonic, colors).changed() {
@@ -222,10 +234,16 @@ pub fn draw_detail_dsp_popover(
 
             if is_live {
                 ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 5.0;
                     ui.label(
                         egui::RichText::new("移動平均")
                             .size(12.0)
                             .color(colors.text_secondary),
+                    );
+                    help_tip(
+                        ui,
+                        "前後サンプルの平均で波形を滑らかにします（数値が大きいほど滑らか）。",
+                        colors,
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         for (sz, txt) in [(9, "9"), (5, "5"), (3, "3"), (1, "OFF")] {
@@ -242,10 +260,16 @@ pub fn draw_detail_dsp_popover(
             }
 
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 5.0;
                 ui.label(
                     egui::RichText::new("反転補正 (U2B/U5A)")
                         .size(12.0)
                         .color(colors.text_primary),
+                );
+                help_tip(
+                    ui,
+                    "アナログ反転増幅回路による上下反転をソフト側で元に戻します（通常ON）。",
+                    colors,
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if toggle_switch(ui, &mut cfg.invert_polarity, colors).changed() {
@@ -325,10 +349,16 @@ pub fn draw_detail_dsp_popover(
             }
 
             ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 5.0;
                 ui.label(
                     egui::RichText::new("FFT スペクトル表示")
                         .size(12.0)
                         .color(colors.text_primary),
+                );
+                help_tip(
+                    ui,
+                    "波形の下に周波数スペクトル(δ/θ/α/β/γ帯域)を表示します。",
+                    colors,
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let fft_flag = if is_live {

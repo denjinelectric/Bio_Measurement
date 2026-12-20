@@ -387,6 +387,46 @@ impl CatEarsApp {
         }
     }
 
+    /// Start webcam preview and, if a recording session is already active with video enabled,
+    /// immediately attach H.264 MP4 recording to the active session directory.
+    pub fn start_camera_synced(&mut self) {
+        match self.camera.start() {
+            Ok(msg) => {
+                let rec = self.backend.recorder.status();
+                if rec.active && self.cam_video_enabled && !self.camera.is_video_recording() {
+                    if let Some(dir) = &rec.session_dir {
+                        self.video_rec_start_elapsed_s = rec.elapsed_s;
+                        self.camera.start_video_recording(
+                            dir.join("camera.mp4"),
+                            self.cam_bitrate_kbps,
+                            self.cam_overlay_enabled,
+                        );
+                    }
+                    self.set_toast(format!("{msg} · 記録連動録画を開始"));
+                } else {
+                    self.set_toast(msg);
+                }
+            }
+            Err(e) => self.set_toast(e),
+        }
+    }
+
+    /// Finalize any active MP4 recording cleanly before stopping the webcam preview.
+    pub fn stop_camera_synced(&mut self) {
+        if self.camera.is_video_recording() {
+            if let Some(Ok(bytes)) = self.camera.stop_video_recording() {
+                if bytes > 0 {
+                    let _ = self
+                        .backend
+                        .recorder
+                        .register_video_file("camera.mp4", self.video_rec_start_elapsed_s);
+                }
+            }
+        }
+        self.camera.stop();
+        self.set_toast("カメラを停止しました");
+    }
+
     pub fn start_scope_capture(&mut self) {
         if self.scope_busy {
             return;

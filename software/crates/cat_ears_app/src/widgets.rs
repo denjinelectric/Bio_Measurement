@@ -585,3 +585,30 @@ pub fn section_heading(ui: &mut Ui, text: &str, colors: &UiColors) {
             .color(colors.text_secondary),
     );
 }
+
+/// Compact circular `?` help indicator showing an explanatory tooltip on hover.
+pub fn help_tip(ui: &mut Ui, tip: &str, colors: &UiColors) -> Response {
+    let (rect, resp) = ui.allocate_exact_size(vec2(15.0, 15.0), Sense::hover());
+    let resp = resp
+        .on_hover_cursor(egui::CursorIcon::Help)
+        .on_hover_text(tip);
+    let bg = if resp.hovered() {
+        colors.l3
+    } else {
+        colors.l2
+    };
+    let fg = if resp.hovered() {
+        colors.primary
+    } else {
+        colors.text_secondary
+    };
+    ui.painter().circle_filled(rect.center(), 7.5, bg);
+    ui.painter().text(
+        rect.center() + vec2(0.0, 0.2),
+        Align2::CENTER_CENTER,
+        "?",
+        FontId::proportional(10.0),
+        fg,
+    );
+    resp
+}
