@@ -1,0 +1,31 @@
+[package]
+name = "cat_ears_app"
+version = "0.1.0"
+edition = "2021"
+description = "Borderless native Rust desktop GUI for the cat_ears 2ch EEG measurement system"
+license = "MIT"
+
+[[bin]]
+name = "EEGraph"
+path = "src/main.rs"
+
+[dependencies]
+cat_ears_core = { path = "../cat_ears_core" }
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow"] }
+egui = "0.31"
+rfd = "0.15"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+chrono = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Media_MediaFoundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Registry",
+    "Win32_System_Variant",
+] }

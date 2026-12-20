@@ -1,0 +1,20 @@
+[package]
+name = "cat_ears_core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure-Rust backend core library for cat_ears 2ch EEG acquisition, DSP, replay, PNG export, and RP2350 UF2 flashing"
+license = "MIT"
+
+[dependencies]
+serialport = "4"
+rustfft = "6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+csv = "1"
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+sha2 = "0.10"
+png = "0.17"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Storage_FileSystem"] }

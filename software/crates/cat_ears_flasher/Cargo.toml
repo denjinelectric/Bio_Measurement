@@ -1,0 +1,13 @@
+[package]
+name = "cat_ears_flasher"
+version = "0.1.0"
+edition = "2021"
+description = "Standalone RP2350 UF2 firmware flasher with embedded cat_ears_eeg firmware"
+license = "MIT"
+
+[[bin]]
+name = "cat_ears_flasher"
+path = "src/main.rs"
+
+[dependencies]
+cat_ears_core = { path = "../cat_ears_core" }

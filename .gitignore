@@ -41,3 +41,10 @@ fp-info-cache
 
 # credenfitial
 /__ignore
+
+# Rust / EEGraph
+target/
+recordings/
+dist/recordings/
+.cargo/config.toml
+*.log
