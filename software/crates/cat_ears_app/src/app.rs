@@ -423,7 +423,7 @@ impl CatEarsApp {
 
     pub fn save_scope_png(&mut self) {
         let ts = chrono::Local::now().format("%Y%m%d_%H%M%S");
-        let default_name = format!("EEGraph_scope_CH{}_{ts}.png", self.scope_ch.as_u8());
+        let default_name = format!("ExGView_scope_CH{}_{ts}.png", self.scope_ch.as_u8());
         if let Some(path) = self
             .file_dialog()
             .set_file_name(&default_name)
@@ -444,7 +444,7 @@ impl CatEarsApp {
 
     pub fn save_live_png(&mut self) {
         let ts = chrono::Local::now().format("%Y%m%d_%H%M%S");
-        let default_name = format!("EEGraph_eeg_{ts}.png");
+        let default_name = format!("ExGView_eeg_{ts}.png");
         if let Some(path) = self
             .file_dialog()
             .set_file_name(&default_name)
@@ -460,7 +460,7 @@ impl CatEarsApp {
 
     pub fn save_replay_png(&mut self) {
         let ts = chrono::Local::now().format("%Y%m%d_%H%M%S");
-        let default_name = format!("EEGraph_replay_{ts}.png");
+        let default_name = format!("ExGView_replay_{ts}.png");
         if let Some(path) = self
             .file_dialog()
             .set_file_name(&default_name)
@@ -1150,7 +1150,7 @@ fn format_channel_sub(ch: &cat_ears_core::ChannelRenderData) -> String {
 
 fn settings_file_path() -> Option<PathBuf> {
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
-        return Some(PathBuf::from(local).join("EEGraph").join("recordings_dir.txt"));
+        return Some(PathBuf::from(local).join("ExGView").join("recordings_dir.txt"));
     }
     std::env::current_exe()
         .ok()
@@ -1178,7 +1178,7 @@ fn save_recordings_dir(dir: &Path) {
 }
 
 pub(crate) fn default_recordings_dir_for_exe() -> PathBuf {
-    if let Some(env_default) = std::env::var_os("EEGRAPH_DEFAULT_DATA_DIR") {
+    if let Some(env_default) = std::env::var_os("EXGVIEW_DEFAULT_DATA_DIR") {
         let p = PathBuf::from(env_default);
         if !p.as_os_str().is_empty() {
             return p;
@@ -1191,7 +1191,7 @@ pub(crate) fn default_recordings_dir_for_exe() -> PathBuf {
 }
 
 pub(crate) fn detect_recordings_dir() -> PathBuf {
-    let dir = if let Some(env_dir) = std::env::var_os("EEGRAPH_RECORDINGS_DIR") {
+    let dir = if let Some(env_dir) = std::env::var_os("EXGVIEW_RECORDINGS_DIR") {
         let p = PathBuf::from(env_dir);
         if !p.as_os_str().is_empty() {
             p

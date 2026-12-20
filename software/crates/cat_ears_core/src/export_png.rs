@@ -252,7 +252,7 @@ pub fn export_live_png(
     let mut canvas = Canvas::new(out_w, out_h, pal.export_bg);
 
     let header = format!(
-        "EEGraph 2ch EEG Capture | {:?} | Notch {:?} | Fs={}Hz",
+        "ExGView 2ch EEG Capture | {:?} | Notch {:?} | Fs={}Hz",
         dsp.filter_mode, dsp.notch_freq, frame.fs
     );
     canvas.draw_text(16, 15, &header, pal.export_title, 2);
@@ -418,7 +418,7 @@ pub fn export_scope_png_with_accent(
         _ => "--".to_string(),
     };
     let header = format!(
-        "EEGraph Scope | CH{} | Fs={:.1} kSPS | Vpp={:.4}V | Peak={}",
+        "ExGView Scope | CH{} | Fs={:.1} kSPS | Vpp={:.4}V | Peak={}",
         cap.ch.as_u8(),
         cap.fs as f64 / 1000.0,
         cap.vpp,
@@ -520,7 +520,7 @@ pub fn export_replay_png(
     let mut canvas = Canvas::new(out_w, out_h, pal.export_bg);
 
     let header = format!(
-        "EEGraph Replay | {} | t={:.1}s | {:?} | Fs={}Hz",
+        "ExGView Replay | {} | t={:.1}s | {:?} | Fs={}Hz",
         frame.session_name, frame.playhead_s, dsp.filter_mode, frame.fs
     );
     canvas.draw_text(16, 15, &header, pal.export_title, 2);

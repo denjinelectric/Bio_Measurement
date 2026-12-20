@@ -42,7 +42,7 @@ fp-info-cache
 # credenfitial
 /__ignore
 
-# Rust / EEGraph
+# Rust / ExGView
 target/
 recordings/
 dist/recordings/

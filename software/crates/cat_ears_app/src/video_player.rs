@@ -1,6 +1,6 @@
 //! Synchronized Replay video decoder backed by Win32 Media Foundation (`IMFSourceReader`).
 //!
-//! Supports both native `camera.mp4` (H.264) recorded by `EEGraph` and legacy
+//! Supports both native `camera.mp4` (H.264) recorded by `ExGView` and legacy
 //! `camera.webm` files recorded by the web-based system. Decoding runs on a single
 //! persistent background thread that coalesces rapid scrub requests.
 
@@ -603,7 +603,7 @@ mod tests {
         println!("WEBM OK: t=0 {}x{}, t=2 {}x{}", w0, h0, w2, h2);
 
         // 2) Native H.264 camera.mp4 encode + decode roundtrip
-        let mp4 = std::env::temp_dir().join("eegraph_test_roundtrip.mp4");
+        let mp4 = std::env::temp_dir().join("exgview_test_roundtrip.mp4");
         let _ = std::fs::remove_file(&mp4);
         let bytes = crate::camera::encode_test_mp4(&mp4, 640, 360).expect("encode mp4");
         assert!(bytes > 0, "expected non-empty mp4");

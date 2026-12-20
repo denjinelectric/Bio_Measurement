@@ -29,22 +29,22 @@ fn find_rc_exe() -> Option<PathBuf> {
 }
 
 fn main() {
-    println!("cargo:rerun-if-changed=assets/eegraph.rc");
-    println!("cargo:rerun-if-changed=assets/eegraph.ico");
+    println!("cargo:rerun-if-changed=assets/exgview.rc");
+    println!("cargo:rerun-if-changed=assets/exgview.ico");
 
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
 
     let Some(rc_exe) = find_rc_exe() else {
-        println!("cargo:warning=rc.exe not found; EEGraph.exe will be built without embedded icon resource");
+        println!("cargo:warning=rc.exe not found; ExGView.exe will be built without embedded icon resource");
         return;
     };
 
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
-    let rc_path = manifest_dir.join("assets").join("eegraph.rc");
-    let res_path = out_dir.join("eegraph.res");
+    let rc_path = manifest_dir.join("assets").join("exgview.rc");
+    let res_path = out_dir.join("exgview.res");
 
     let status = Command::new(&rc_exe)
         .args(["/nologo", "/fo"])
@@ -54,5 +54,5 @@ fn main() {
         .expect("failed to execute rc.exe");
     assert!(status.success(), "rc.exe failed with status: {status}");
 
-    println!("cargo:rustc-link-arg-bin=EEGraph={}", res_path.display());
+    println!("cargo:rustc-link-arg-bin=ExGView={}", res_path.display());
 }

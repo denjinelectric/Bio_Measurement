@@ -6,7 +6,7 @@ description = "Borderless native Rust desktop GUI for the cat_ears 2ch EEG measu
 license = "MIT"
 
 [[bin]]
-name = "EEGraph"
+name = "ExGView"
 path = "src/main.rs"
 
 [dependencies]

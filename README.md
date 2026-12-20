@@ -1,6 +1,6 @@
-# Bio_Measurement — EEGraph
+# Bio_Measurement — ExGView
 
-2ch 生体電位計測基板（`cat_ears` / Seeed Studio XIAO RP2350）向けの軽量ネイティブ Windows デスクトップアプリ **`EEGraph`** と、RP2350 ファームウェアおよび書き込みツールをまとめたリポジトリです。
+2ch 生体電位計測基板（`cat_ears` / Seeed Studio XIAO RP2350）向けの軽量ネイティブ Windows デスクトップアプリ **`ExGView`** と、RP2350 ファームウェアおよび書き込みツールをまとめたリポジトリです。
 
 実機をお持ちでなくても、**デモ信号モード**でリアルタイム波形表示・フィルタ・FFT・録画・リプレイまで一通り体験できます。
 
@@ -27,10 +27,10 @@
 
 最も簡単な方法：
 
-1. GitHub 上で [`dist/EEGraph.exe`](dist/EEGraph.exe) を開いて **Download raw file** でダウンロード（または右上の **Code → Download ZIP** で展開）し、任意のフォルダに配置します。
-2. `EEGraph.exe` をダブルクリックして起動します。
+1. GitHub 上で [`dist/ExGView.exe`](dist/ExGView.exe) を開いて **Download raw file** でダウンロード（または右上の **Code → Download ZIP** で展開）し、任意のフォルダに配置します。
+2. `ExGView.exe` をダブルクリックして起動します。
    - 未署名のオープンソース実行ファイルのため、初回起動時に Windows SmartScreen（「Windows によって PC が保護されました」）が表示される場合があります。その場合は **「詳細情報」→「実行」** を選択してください。
-   - 初回起動時に、`EEGraph.exe` と同じフォルダへデータ保存用の `recordings/` フォルダが自動作成されます。
+   - 初回起動時に、`ExGView.exe` と同じフォルダへデータ保存用の `recordings/` フォルダが自動作成されます。
 
 ### 2. まずはデモ信号で体験する（実機不要）
 
@@ -40,7 +40,7 @@
 
 ### 3. 実機接続と初回ファームウェア書き込み
 
-#### 方法 A: `EEGraph` アプリ内から書き込む（おすすめ）
+#### 方法 A: `ExGView` アプリ内から書き込む（おすすめ）
 
 1. XIAO RP2350 をデータ通信対応の USB ケーブルで PC に接続します。
 2. アプリ右上の **`FW書込`** ボタンをクリックします。
@@ -122,8 +122,8 @@
 
 ## 保存データの場所とファイル形式
 
-- **デフォルト保存先**: `EEGraph.exe` と同じ階層の `recordings/` フォルダ（初回起動時に自動作成）。
-- **フォルダ変更**: ライブの `記録` タブ、またはリプレイ画面右上のフォルダアイコンから任意のフォルダに変更できます。選択したパスは `%LOCALAPPDATA%\EEGraph\recordings_dir.txt` に記憶されます。
+- **デフォルト保存先**: `ExGView.exe` と同じ階層の `recordings/` フォルダ（初回起動時に自動作成）。
+- **フォルダ変更**: ライブの `記録` タブ、またはリプレイ画面右上のフォルダアイコンから任意のフォルダに変更できます。選択したパスは `%LOCALAPPDATA%\ExGView\recordings_dir.txt` に記憶されます。
 - 1 回の録画ごとに `session_YYYYMMDD_HHMMSS/` フォルダが作成され、以下のファイルが格納されます。
 
 | ファイル / フォルダ | 内容 |
@@ -148,7 +148,7 @@
 - **カメラが映らない**  
   - Windows の「設定 → プライバシーとセキュリティ → カメラ」でデスクトップアプリのカメラアクセスを許可してください。
   - Zoom やブラウザなど他のアプリがカメラを使用中であれば閉じてください。
-  - Google ドライブ等の仮想ドライブ上から `EEGraph.exe` を起動した場合、Windows のカメラ権限制約を回避するために自動で `%LOCALAPPDATA%\EEGraph\` 経由で再起動します（データ保存先は元の `EEGraph.exe` と同じ階層の `recordings/` のまま維持されます）。
+  - Google ドライブ等の仮想ドライブ上から `ExGView.exe` を起動した場合、Windows のカメラ権限制約を回避するために自動で `%LOCALAPPDATA%\ExGView\` 経由で再起動します（データ保存先は元の `ExGView.exe` と同じ階層の `recordings/` のまま維持されます）。
 
 ---
 
@@ -157,7 +157,7 @@
 ```text
 Bio_Measurement/
 ├── dist/
-│   ├── EEGraph.exe                   # Windows 64-bit 単体アプリ（UF2 内蔵）
+│   ├── ExGView.exe                   # Windows 64-bit 単体アプリ（UF2 内蔵）
 │   └── cat_ears_flasher.exe          # 単体 RP2350 UF2 書き込みツール（UF2 内蔵）
 ├── firmware/
 │   └── cat_ears_eeg/
@@ -182,7 +182,7 @@ cargo test --workspace
 cargo build --release --workspace
 ```
 
-ビルド成果物は `software\target\release\EEGraph.exe` および `software\target\release\cat_ears_flasher.exe` に生成されます。
+ビルド成果物は `software\target\release\ExGView.exe` および `software\target\release\cat_ears_flasher.exe` に生成されます。
 
 ### ファームウェアの再ビルド
 

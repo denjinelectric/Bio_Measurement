@@ -13,8 +13,8 @@ use app::CatEarsApp;
 /// Windows 11 CapabilityAccessManager rejects webcam access (`0x80070490`) for
 /// executables running directly from virtual/cloud volumes such as Google Drive
 /// (`\Device\Volume{...}`). When launched from a non-`\Device\HarddiskVolume`
-/// drive, transparently stage a copy into `%LOCALAPPDATA%\EEGraph\` and re-exec
-/// while preserving `EEGRAPH_RECORDINGS_DIR` and the caller's working directory.
+/// drive, transparently stage a copy into `%LOCALAPPDATA%\ExGView\` and re-exec
+/// while preserving `EXGVIEW_RECORDINGS_DIR` and the caller's working directory.
 #[cfg(windows)]
 fn maybe_relocate_to_local_disk(args: &[String], wait_for_child: bool) -> bool {
     use std::fs;
@@ -53,7 +53,7 @@ fn maybe_relocate_to_local_disk(args: &[String], wait_for_child: bool) -> bool {
     let Some(local_appdata) = std::env::var_os("LOCALAPPDATA") else {
         return false;
     };
-    let stage_dir = PathBuf::from(local_appdata).join("EEGraph");
+    let stage_dir = PathBuf::from(local_appdata).join("ExGView");
     if fs::create_dir_all(&stage_dir).is_err() {
         return false;
     }
@@ -77,7 +77,7 @@ fn maybe_relocate_to_local_disk(args: &[String], wait_for_child: bool) -> bool {
         }
     };
 
-    let primary = stage_dir.join("EEGraph.exe");
+    let primary = stage_dir.join("ExGView.exe");
     let target = if same_file(&primary) || fs::copy(&exe, &primary).is_ok() {
         primary
     } else {
@@ -85,7 +85,7 @@ fn maybe_relocate_to_local_disk(args: &[String], wait_for_child: bool) -> bool {
             .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_secs())
             .unwrap_or(0);
-        let fallback = stage_dir.join(format!("EEGraph_{src_len}_{mtime_secs}.exe"));
+        let fallback = stage_dir.join(format!("ExGView_{src_len}_{mtime_secs}.exe"));
         if !fallback.exists() && fs::copy(&exe, &fallback).is_err() {
             return false;
         }
@@ -100,7 +100,7 @@ fn maybe_relocate_to_local_disk(args: &[String], wait_for_child: bool) -> bool {
     let mut cmd = Command::new(&target);
     cmd.args(&args[1..])
         .arg("--no-relocate")
-        .env("EEGRAPH_DEFAULT_DATA_DIR", default_data_dir);
+        .env("EXGVIEW_DEFAULT_DATA_DIR", default_data_dir);
     if let Ok(cwd) = std::env::current_dir() {
         cmd.current_dir(cwd);
     }
@@ -151,7 +151,7 @@ fn main() -> eframe::Result<()> {
     let start_demo = args.iter().any(|a| a == "--demo");
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("EEGraph")
+        .with_title("ExGView")
         .with_decorations(false)
         .with_inner_size([1280.0, 760.0])
         .with_min_inner_size([960.0, 600.0]);
@@ -165,14 +165,14 @@ fn main() -> eframe::Result<()> {
     };
 
     eframe::run_native(
-        "EEGraph",
+        "ExGView",
         options,
         Box::new(move |cc| Ok(Box::new(CatEarsApp::new(cc, start_demo)))),
     )
 }
 
 fn load_app_icon() -> Option<egui::IconData> {
-    let bytes = include_bytes!("../assets/eegraph_icon.png");
+    let bytes = include_bytes!("../assets/exgview_icon.png");
     let img = image::load_from_memory(bytes).ok()?.into_rgba8();
     let (width, height) = img.dimensions();
     Some(egui::IconData {
