@@ -8,6 +8,29 @@
 
 ---
 
+## ダウンロード方法
+
+GitHub が初めての方でも、アカウント登録や Git のインストールなしでそのままダウンロードできます。
+
+### 方法 1：まとめてダウンロード（おすすめ・Git 不要）
+
+1. このページ右上の緑色の **`<> Code`** ボタンをクリックし、**`Download ZIP`** を選択します。
+2. ダウンロードした `Bio_Measurement-main.zip` を右クリック → **「すべて展開」** を選び、**ローカルフォルダ**（例：`C:\` 配下やデスクトップなど）へ展開してください。
+   - ※ Google Drive / OneDrive などのクラウド同期フォルダ直下から `ExGView.exe` を起動すると、Windows 11 ではカメラ機能が制限される場合があります。ローカルフォルダでの実行をおすすめします。
+
+### 方法 2：必要なファイルだけ単体ダウンロード
+
+- [`ExGview/ExGView.exe`](ExGview/ExGView.exe)、[`生体電位工作1/hardware/stencil/STENCIL-cat_ears-Top.zip`](生体電位工作1/hardware/stencil/STENCIL-cat_ears-Top.zip)、[`circuit.pdf`](生体電位工作1/hardware/docs/circuit.pdf)、[`ArtWork.pdf`](生体電位工作1/hardware/docs/ArtWork.pdf)、[`cat_ears_bom.csv`](生体電位工作1/bom/cat_ears_bom.csv) などは、各ファイルのページを開き、右上の **ダウンロードボタン（↓ / `Download raw file`）** から個別に保存できます。
+- `ExGView.exe` 初回起動時に「Windows によって PC が保護されました」（SmartScreen）が出た場合は、**「詳細情報」→「実行」** で起動できます（詳細は [`ExGview/USAGE.md`](ExGview/USAGE.md)）。
+
+### 方法 3：`git clone` で取得（Git 利用者向け）
+
+```bash
+git clone https://github.com/denjinelectric/Bio_Measurement.git
+```
+
+---
+
 ## ディレクトリ構成と詳細ガイド一覧
 
 各ディレクトリに詳細な解説 Markdown と関連データを格納しています。
