@@ -1,0 +1,24 @@
+﻿Category,Ref,Qty,Value_Part,Package,Supplier,Part_Code,Unit_Price_JPY,URL,Datasheet_URL,Note
+IC・モジュール,IC1,1,AD8277BRZ-RL,SOIC-14,秋月電子通商,116420,890,https://akizukidenshi.com/catalog/g/g116420/,https://akizukidenshi.com/goodsaffix/AD8277.pdf,差動アンプ（1番ピン向き注意）
+IC・モジュール,U1-U5,5,S-89713B-K8T2U,TMSOP-8 (8-Pin SOP),秋月電子通商,114063,70,https://akizukidenshi.com/catalog/g/g114063/,https://akizukidenshi.com/goodsaffix/S89713_J.pdf,2回路入CMOSオペアンプ（1番ピン向き注意）
+IC・モジュール,U6,1,XIAO-RP2350-DIP,DIP モジュール,秋月電子通商,129619,1100,https://akizukidenshi.com/catalog/g/g129619/,https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf,Seeed XIAO RP2350（USB-C外向き注意／回路図: https://files.seeedstudio.com/wiki/XIAO-RP2350/res/Seeed-Studio-XIAO-RP2350-v1.0.pdf ）
+IC・モジュール,"U7,U8",2,TLP175A,SOIC-4 (6-Pin SO4),秋月電子通商,116057,80,https://akizukidenshi.com/catalog/g/g116057/,https://akizukidenshi.com/goodsaffix/tlp175a.pdf,フォトリレー 1a接点 60V 0.1A（1番ピン向き注意）
+IC・モジュール,U9,1,NR1640DC330AE1D,SOT-23-5,秋月電子通商,117567,140,https://akizukidenshi.com/catalog/g/g117567/,https://akizukidenshi.com/goodsaffix/nr1640.pdf,超低ノイズ3.3V 200mA LDO（向き注意）
+コネクタ・端子台,"J1,J2",2,XY308-2.54-3P (WJEK254-2.54-03P),2.54mm 3P 緑,秋月電子通商,114218,30,https://akizukidenshi.com/catalog/g/g114218/,https://akizukidenshi.com/goodsaffix/WJEK254-2.54-XXP-1YY-00A.pdf,ターミナルブロック（差し込み口外向き注意）
+コネクタ・端子台,"J3,J4",2,Conn_01x03_Pin (L型),2.54mm 1x3 L型,秋月電子通商,101627,50,https://akizukidenshi.com/catalog/g/g101627/,https://akizukidenshi.com/goodsaffix/PH-1X__RG(2)_2021.pdf,1x40P (¥50/本) を3Pずつ2本に分割使用
+抵抗,R17,1,10Ω,1608 (0603),千石電商（代替） / 秋月,EEHD-57F7 / 113832,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-57F7,https://akizukidenshi.com/goodsaffix/rc.pdf,千石: KOA 10個組 ¥53（秋月113832は5000個リール）
+抵抗,"R34,R36-R38",4,100Ω,1608 (0603),千石電商 / 秋月,EEHD-57FV / 130347,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-57FV,https://akizukidenshi.com/goodsaffix/rk73b.pdf,千石: KOA 10個組 ¥53（秋月130347は100個パック ¥150）
+抵抗,"R1,R2,R23-R26",6,1kΩ,1608 (0603),千石電商 / 秋月,EEHD-57GK / 130351,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-57GK,https://akizukidenshi.com/goodsaffix/rk73b.pdf,千石: KOA 10個組 ¥53（秋月130351は100個パック ¥150）
+抵抗,R18,1,2kΩ,1608 (0603),千石電商（取寄） / 秋月,EEHD-0GXH / 116120,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-0GXH,https://akizukidenshi.com/goodsaffix/rc.pdf,千石: ±0.1%薄膜 1個 ¥53・通販専用取寄（秋月116120は5000個リール）
+抵抗,"R4,R5,R8,R9",4,3kΩ,1608 (0603),千石電商（取寄） / 秋月,EEHD-0GXM / 106302,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-0GXM,https://akizukidenshi.com/goodsaffix/rc.pdf,千石: ±0.1%薄膜 1個 ¥53・通販専用取寄（秋月106302は2500個リール）
+抵抗,"R3,R6,R7,R10-R14,R19,R20,R22",11,10kΩ,1608 (0603),千石電商 / 秋月,EEHD-57GX / 130355,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-57GX,https://akizukidenshi.com/goodsaffix/rk73b.pdf,千石: KOA 10個組 ¥53（1枚で2組必要）（秋月130355は100個パック ¥150）
+抵抗,"R21,R27,R28,R33,R35",5,100kΩ,1608 (0603),千石電商 / 秋月,EEHD-57HD / 130357,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-57HD,https://akizukidenshi.com/goodsaffix/rk73b.pdf,千石: KOA 10個組 ¥53（秋月130357は100個パック ¥150）
+抵抗,R29-R32,4,470kΩ,1608 (0603),千石電商 / 秋月,EEHD-57HJ / 106474,53,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-57HJ,https://akizukidenshi.com/goodsaffix/rc.pdf,千石: KOA 10個組 ¥53（秋月106474は2500個リール）
+コンデンサ,"C29,C30",2,470pF 50V CH/C0G,1608 (0603),千石電商（秋月終売代替）,EEHD-6JPM,210,https://www.sengoku.co.jp/mod/sgk_cart/detail.php?code=EEHD-6JPM,https://akizukidenshi.com/goodsaffix/murata_cap_hinban.pdf,10個組 ¥210（村田 GRM1882C1H471JA01D）。秋月109268は販売終了
+コンデンサ,C28,1,10nF (0.01uF) 50V B,1608 (0603),秋月電子通商,113387,100,https://akizukidenshi.com/catalog/g/g113387/,https://akizukidenshi.com/goodsaffix/GRM188B11H103KA01.pdf,50個パック ¥100
+コンデンサ,C1-C6,6,0.1uF (100V X5R / BOM表記50V X7R),1005 (0402),秋月電子通商,131687,100,https://akizukidenshi.com/catalog/g/g131687/,https://akizukidenshi.com/goodsaffix/GRM155R62A104KE14D.pdf,50個パック ¥100（1005微小品・飛散注意）。実商品は100V X5R
+コンデンサ,C37,1,0.1uF 100V X7R,1608 (0603),秋月電子通商,114559,150,https://akizukidenshi.com/catalog/g/g114559/,https://akizukidenshi.com/goodsaffix/GRM188R72A104KA35.pdf,20個パック ¥150
+コンデンサ,"C20,C21,C35,C36",4,1uF 25V B,1608 (0603),秋月電子通商,130397,100,https://akizukidenshi.com/catalog/g/g130397/,https://akizukidenshi.com/goodsaffix/GRM188B31E105KA75.pdf,40個パック ¥100
+コンデンサ,C31-C34,4,1uF 25V PMLCAP,3216 (1206),秋月電子通商,107397,70,https://akizukidenshi.com/catalog/g/g107397/,https://akizukidenshi.com/goodsaffix/mu_series.pdf,薄膜高分子積層コンデンサ 1個 ¥70（はんだ熱負荷・吸湿注意）
+コンデンサ,C24-C27,4,10uF 35V X5R,1608 (0603),秋月電子通商,113161,150,https://akizukidenshi.com/catalog/g/g113161/,https://akizukidenshi.com/goodsaffix/GRM188R6YA106MA73.pdf,10個パック ¥150
+コンデンサ,C7,1,220uF 6.3V 導電性高分子,7343 (EIA-W),秋月電子通商,117360,120,https://akizukidenshi.com/catalog/g/g117360/,https://akizukidenshi.com/goodsaffix/ECASD40J227M010KA0.pdf,有極性（極性逆実装厳禁）1個 ¥120
