@@ -24,12 +24,12 @@ USB ケーブルを挿す前に、テスタの抵抗レンジまたは導通モ�
 ### Step 2：ファームウェア書き込みと `ExGView.exe` の起動
 
 1. **必ず電極を人体から外した状態** で `XIAO-RP2350` を USB-C ケーブルで PC へ接続します。
-2. [`../../ExGview/ExGView.exe`](../../ExGview/ExGView.exe) を起動します（初回に Microsoft Defender SmartScreen の警告が出た場合は **「詳細情報」→「実行」** を選択してください）。
+2. [GitHub Releases](https://github.com/denjinelectric/Bio_Measurement/releases/latest) からダウンロード・展開した **`ExGView_win64.zip`** 内の `ExGView/ExGView.exe` を起動します（初回に Microsoft Defender SmartScreen の警告が出た場合は **「詳細情報」→「実行」** を選択してください）。
    - 初回はスタートウィザードが開き、非医療用途・安全注意の確認とテーマ選択を行えます。
 3. **ファームウェア書き込み（未書き込みの場合・更新時のみ）**:
    - **方法 A（GUI・推奨）**: `ExGView` 右上の **`FW書込`** を開き、安全チェックリストを確認のうえ内蔵 UF2（または `cat_ears_eeg.ino.uf2`）を書き込みます。
    - **方法 B（CLI）**: `ExGview/cat_ears_flasher.exe` を使います（例: `.\cat_ears_flasher.exe --port COM5` または `--uf2 <path>`）。
-   - **方法 C（手動 BOOTSEL）**: `XIAO-RP2350` の **`B`（BOOT）ボタン** を押しながら USB 接続し、現れた `RP2350` ドライブへ [`../../ExGview/cat_ears_eeg.ino.uf2`](../../ExGview/cat_ears_eeg.ino.uf2) をコピーします。
+   - **方法 C（手動 BOOTSEL）**: `XIAO-RP2350` の **`B`（BOOT）ボタン** を押しながら USB 接続し、現れた `RP2350` ドライブへ、展開した `ExGView/` フォルダ内の **`cat_ears_eeg.ino.uf2`** をコピーします。
 4. 書き込み完了後、`ExGView` の **`ライブ`** 画面で COM ポートが自動検出され、波形表示が始まります（認識されない場合は右パネルの **`HW`** タブから再検索・接続できます）。
 
 ### Step 3：基板単体の健全性チェック（まだ身体に貼らない）
