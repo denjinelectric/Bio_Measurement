@@ -42,6 +42,8 @@
 | [`docs/ArtWork.pdf`](docs/ArtWork.pdf) | 最終版基板アートワーク・パッド・シルク確認図（ベクタ PDF） |
 | [`stencil/STENCIL-cat_ears-Top.zip`](stencil/STENCIL-cat_ears-Top.zip) | **表面ステンシル発注専用ガーバー**（`cat_ears-PasteTop.gbr` ＋ `cat_ears-EdgeCuts.gbr` の 2 点のみ収録） |
 
+> **1 番ピンの見分け方**: `IC1`・`U1–U5` などの IC は、**シルクの枠線がパッドの横まで飛び出ている箇所が 1 番ピン**です（`U7` / `U8` / `U9` には三角マーク `▶` / `◀` / `▲` も併記されています）。
+
 ---
 
 ## 3. 表面ステンシル（メタルマスク）発注ガイド
