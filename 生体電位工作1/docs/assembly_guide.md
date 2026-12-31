@@ -5,7 +5,8 @@
 `cat_ears` は表面実装（SMD）部品をすべて表面（部品面）に集め、裏面へスルーホール部品（`XIAO-RP2350`・コネクタ・端子台）を分けた、組み立てやすい片面 SMD 構成です。実装前に全 23 品目・73 点と極性／1 番ピンの向きを確認し、背の低い SMD 部品から順番に載せていくのが失敗しないコツです。
 
 - **部品表・調達コード・代替品指針**: [`../bom/README.md`](../bom/README.md)（ダウンロード用 [`../bom/cat_ears_bom.csv`](../bom/cat_ears_bom.csv)）
-- **部品配置・シルク・向き確認図**: [`../hardware/docs/ArtWork.pdf`](../hardware/docs/ArtWork.pdf)
+- **部品配置図（全リファレンス番号 `R1–R38` / `C1–C37` / `U1–U9` / `IC1`・向き確認）**: [`../hardware/docs/Parts_place.pdf`](../hardware/docs/Parts_place.pdf)
+- **基板アートワーク・パッド・シルク確認図**: [`../hardware/docs/ArtWork.pdf`](../hardware/docs/ArtWork.pdf)
 - **回路図**: [`../hardware/docs/circuit.pdf`](../hardware/docs/circuit.pdf)
 - **組み立て後の動作確認・トラブルシューティング**: [`bringup_and_faq.md`](bringup_and_faq.md)
 
@@ -36,7 +37,7 @@
 
 ## 2. 組み立て手順
 
-部品の向き・シルク記号・リファレンス番号の位置はすべて **[`../hardware/docs/ArtWork.pdf`](../hardware/docs/ArtWork.pdf)** を開きながら作業してください。
+全リファレンス番号と 1 番ピンの向きは **[`../hardware/docs/Parts_place.pdf`](../hardware/docs/Parts_place.pdf)**、パッド形状やシルク表示の確認は **[`../hardware/docs/ArtWork.pdf`](../hardware/docs/ArtWork.pdf)** を横に開きながら作業してください。
 
 ### Step 1：準備とジグ組み
 

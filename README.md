@@ -38,7 +38,7 @@ GitHub が初めての方でも、アカウント登録や Git のインスト�
 ### 方法 2：本誌補足データ（BOM・ステンシル・PDF・計測画像）のダウンロード
 
 - **まとめて保存**: このページ右上の緑色の **`<> Code`** ボタン → **`Download ZIP`** をクリックし、右クリック → **「すべて展開」** で保存できます。
-- **必要なファイルだけ保存**: [`STENCIL-cat_ears-Top.zip`](生体電位工作1/hardware/stencil/STENCIL-cat_ears-Top.zip)、[`circuit.pdf`](生体電位工作1/hardware/docs/circuit.pdf)、[`ArtWork.pdf`](生体電位工作1/hardware/docs/ArtWork.pdf)、[`cat_ears_bom.csv`](生体電位工作1/bom/cat_ears_bom.csv) などは、各ファイルのページを開き右上の **ダウンロードボタン（↓ / `Download raw file`）** から個別に保存できます。
+- **必要なファイルだけ保存**: [`STENCIL-cat_ears-Top.zip`](生体電位工作1/hardware/stencil/STENCIL-cat_ears-Top.zip)、[`circuit.pdf`](生体電位工作1/hardware/docs/circuit.pdf)、[`Parts_place.pdf`](生体電位工作1/hardware/docs/Parts_place.pdf)、[`ArtWork.pdf`](生体電位工作1/hardware/docs/ArtWork.pdf)、[`cat_ears_bom.csv`](生体電位工作1/bom/cat_ears_bom.csv) などは、各ファイルのページを開き右上の **ダウンロードボタン（↓ / `Download raw file`）** から個別に保存できます。
 
 ### 方法 3：`git clone` で取得（Git 利用者向け）
 
@@ -58,7 +58,7 @@ git clone https://github.com/denjinelectric/Bio_Measurement.git
 | [`生体電位工作1/`](生体電位工作1/) | 『生体電位工作１』補足データ一式の総合目次・目的別スタートガイド | [`生体電位工作1/README.md`](生体電位工作1/README.md) |
 | └ [`生体電位工作1/docs/`](生体電位工作1/docs/) | 本誌未収録の組み立て手順（第 13 章相当）・動作確認／トラブルシューティング／FAQ（第 14 章相当）・解説画像 | [`docs/README.md`](生体電位工作1/docs/README.md) ／ [`assembly_guide.md`](生体電位工作1/docs/assembly_guide.md) ／ [`bringup_and_faq.md`](生体電位工作1/docs/bringup_and_faq.md) |
 | └ [`生体電位工作1/bom/`](生体電位工作1/bom/) | 全 23 品目・73 点 BOM、秋月一括注文コード、千石補完・電極/スナップ調達ガイド、代替品指針、公式データシート URL | [`bom/README.md`](生体電位工作1/bom/README.md)（CSV: [`cat_ears_bom.csv`](生体電位工作1/bom/cat_ears_bom.csv)） |
-| └ [`生体電位工作1/hardware/`](生体電位工作1/hardware/) | `cat_ears` 基板仕様、回路図/アートワーク PDF、**表面ステンシル専用ガーバー**（ステンシルの頒布なし） | [`hardware/README.md`](生体電位工作1/hardware/README.md) |
+| └ [`生体電位工作1/hardware/`](生体電位工作1/hardware/) | `cat_ears` 基板仕様、回路図/部品配置図/アートワーク PDF、**表面ステンシル専用ガーバー**（ステンシルの頒布なし） | [`hardware/README.md`](生体電位工作1/hardware/README.md) |
 | └ [`生体電位工作1/measurements/`](生体電位工作1/measurements/) | 本誌収録の **計測結果グラフ全 19 点（高解像度カラー PNG）** — 紙面で潰れた細部を拡大閲覧可能 | [`measurements/README.md`](生体電位工作1/measurements/README.md) |
 
 ---
@@ -67,7 +67,7 @@ git clone https://github.com/denjinelectric/Bio_Measurement.git
 
 - **ソフトをダウンロードして使う（デモモードあり）**: [**`ExGView_win64.zip`（Releases）**](https://github.com/denjinelectric/Bio_Measurement/releases/latest/download/ExGView_win64.zip) ／ [`ExGview/USAGE.md`](ExGview/USAGE.md)
 - **部品を揃えて表面ステンシルを発注する**: [`生体電位工作1/bom/README.md`](生体電位工作1/bom/README.md) ／ [`STENCIL-cat_ears-Top.zip`](生体電位工作1/hardware/stencil/STENCIL-cat_ears-Top.zip)
-- **キットを組み立てる**: [`生体電位工作1/docs/assembly_guide.md`](生体電位工作1/docs/assembly_guide.md) ／ [`ArtWork.pdf`](生体電位工作1/hardware/docs/ArtWork.pdf)
+- **キットを組み立てる**: [`生体電位工作1/docs/assembly_guide.md`](生体電位工作1/docs/assembly_guide.md) ／ [`Parts_place.pdf`](生体電位工作1/hardware/docs/Parts_place.pdf) ／ [`ArtWork.pdf`](生体電位工作1/hardware/docs/ArtWork.pdf)
 - **動作確認・ノイズや飽和の切り分け**: [`生体電位工作1/docs/bringup_and_faq.md`](生体電位工作1/docs/bringup_and_faq.md)
 - **本誌の計測結果を高解像度カラーで見る**: [`生体電位工作1/measurements/README.md`](生体電位工作1/measurements/README.md)
 - **ファームウェアを書く・改造する**: [`ExGview/FIRMWARE_USAGE.md`](ExGview/FIRMWARE_USAGE.md)

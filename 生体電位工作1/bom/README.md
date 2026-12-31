@@ -4,6 +4,7 @@
 
 - **ダウンロード用 BOM CSV（UTF-8 BOM 付き）**: [`cat_ears_bom.csv`](cat_ears_bom.csv)
 - **組み立て手順**: [`../docs/assembly_guide.md`](../docs/assembly_guide.md)
+- **部品配置図（リファレンス番号対応）**: [`../hardware/docs/Parts_place.pdf`](../hardware/docs/Parts_place.pdf)
 - **回路図・PCB データ**: [`../hardware/README.md`](../hardware/README.md)
 
 > **注記**: メーカー配布のデータシート PDF 本体は著作権配慮のため本リポジトリには同梱せず、下記「5. 公式データシート URL 一覧」から直接取得できる形にしています。また価格・在庫・販売終了状況は 2026 年 12 月時点の確認値のため、発注前に各ショップの最新ページをご確認ください。

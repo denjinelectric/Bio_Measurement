@@ -1,6 +1,6 @@
 # ハードウェア資料（`cat_ears` 2ch 生体電位計測基板）
 
-『生体電位工作１』で製作・検証した 2ch 生体電位計測基板 **`cat_ears`** の回路図 PDF・基板アートワーク PDF・**表面メタルマスク（ステンシル）発注専用ガーバー** を公開しています。
+『生体電位工作１』で製作・検証した 2ch 生体電位計測基板 **`cat_ears`** の回路図 PDF・部品配置図 PDF・基板アートワーク PDF・**表面メタルマスク（ステンシル）発注専用ガーバー** を公開しています。
 
 - 部品表・調達コード・代替品指針: [`../bom/README.md`](../bom/README.md)
 - 組み立て手順: [`../docs/assembly_guide.md`](../docs/assembly_guide.md)
@@ -38,7 +38,8 @@
 | パス | 内容 |
 | --- | --- |
 | [`docs/circuit.pdf`](docs/circuit.pdf) | 最終版回路図（ベクタ PDF） |
-| [`docs/ArtWork.pdf`](docs/ArtWork.pdf) | 最終版基板アートワーク・シルク・向き確認図（ベクタ PDF） |
+| [`docs/Parts_place.pdf`](docs/Parts_place.pdf) | 部品配置図（全リファレンス番号 `R1–R38` / `C1–C37` / `U1–U9` / `IC1`・1 番ピン向き確認用・ベクタ PDF） |
+| [`docs/ArtWork.pdf`](docs/ArtWork.pdf) | 最終版基板アートワーク・パッド・シルク確認図（ベクタ PDF） |
 | [`stencil/STENCIL-cat_ears-Top.zip`](stencil/STENCIL-cat_ears-Top.zip) | **表面ステンシル発注専用ガーバー**（`cat_ears-PasteTop.gbr` ＋ `cat_ears-EdgeCuts.gbr` の 2 点のみ収録） |
 
 ---
